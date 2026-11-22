@@ -2,10 +2,9 @@
 erDiagram
 
     %% 
-    users ||--o{ categories : "1人のユーザーは0以上の分類を持つ"
-    users ||--o{ tasks: "1人のユーザーは0以上のタスクを持つ"
-    categories ||--o{ tasks: "1つの分類は0以上のタスクを持つ"
-    categories ||--o{ categories: "1つの分類は0以上の分類を持つ"
+    users ||--o{ items : "1人のユーザーは0以上の項目を持つ"
+    items ||--o{ item_types: "1つの項目はは1つの項目種別を持つ"
+    items ||--o{ items: "1つの項目は0以上の項目を持つ"
 
     %% 各テーブルブロックを定義
     users {
@@ -16,23 +15,20 @@ erDiagram
         timestamp updated_at "最終更新日時"
     }
 
-    tasks{
-        int task_id PK "タスクID"
-        string task_name "タスク名"
-        int parent_id FK "親分類ID"
-        boolean status "ステータス"
+    items{
+        int item_id PK "項目ID"
+        string item_name "項目名"
+        int item_type_id FK "項目種別ID"
+        int parent_item_id FK "親項目ID"
+        boolean is_completed "完了フラグ"
         int user_id FK "ユーザID"
         timestamp created_at "登録日時"
         timestamp updated_at "最終更新日時"
     }
 
-    categories{
-        int category_id PK "分類ID"
-        string category_name "分類名"
-        int parent_id FK "親分類ID"
-        int user_id FK "ユーザID"
-        timestamp created_at "登録日時"
-        timestamp updated_at "最終更新日時"
+    item_types{
+        int item_type_id PK "項目種別ID"
+        string type "種別"
     }
 
 ```
