@@ -20,6 +20,12 @@ CREATE TABLE items (
         REFERENCES users (user_id)
 );
 
+-- 分類項目のみ、同一ユーザ内での項目名重複を禁止する部分ユニークインデックス
+-- item_type_id の 1 は"分類"とする
+CREATE UNIQUE INDEX uq_items_category_user_name
+    ON items (user_id, item_name)
+    WHERE item_type_id = 1;
+
 COMMENT ON TABLE  items IS '項目テーブル';
 COMMENT ON COLUMN items.item_id        IS '項目ID';
 COMMENT ON COLUMN items.item_name      IS '項目名';
