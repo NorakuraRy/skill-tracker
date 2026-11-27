@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>一覧 - Skill Tracker</title>
+</head>
+<body>
+    <h1>一覧画面</h1>
+    <p>ログイン中のユーザー: <span th:text="${username}">guest</span></p>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">ログアウト</button>
+    </form>
+</body>
+</html>
