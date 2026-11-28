@@ -4,12 +4,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -45,19 +41,6 @@ public class SecurityConfig {
 				.permitAll());
 		
 		return http.build();
-	}
-	
-	@Bean
-	public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
-		UserDetails user = User.builder()
-				.username("testuser")
-				.password(passwordEncoder.encode("password123"))
-				.roles("USER")
-				.build();
-		
-		// 仮でDBを使わずにメモリ上にユーザ情報を保持する仕組みにしている
-		return new InMemoryUserDetailsManager(user);
-		
 	}
 	
 	@Bean
