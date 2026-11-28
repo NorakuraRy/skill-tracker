@@ -43,23 +43,6 @@ public class SecurityConfig {
 		return http.build();
 	}
 	
-//	@Bean
-//	public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
-//		
-//		String passwordBCrypt = passwordEncoder.encode("password123");
-//		System.out.println("BCryptでハッシュ化されたパスワード: " + passwordBCrypt);
-//		
-//		UserDetails user = User.builder()
-//				.username("testuser")
-//				.password(passwordEncoder.encode("password123"))
-//				.roles("USER")
-//				.build();
-//		
-//		// 仮でDBを使わずにメモリ上にユーザ情報を保持する仕組みにしている
-//		return new InMemoryUserDetailsManager(user);
-//		
-//	}
-	
 	@Bean
 	public PasswordEncoder passwordEncoder() {
 		return PasswordEncoderFactories.createDelegatingPasswordEncoder();
