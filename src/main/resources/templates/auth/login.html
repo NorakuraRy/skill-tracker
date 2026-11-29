@@ -13,40 +13,45 @@
 <main class="card" id="screen">
 
   <section class="view" id="view-login">
-    <!-- 項番1 app_title -->
+    <!-- app_title -->
     <div class="brand">
       <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
       <span id="app_title">SkillTracker</span>
     </div>
-    <!-- 項番2 page_title / 項番3 page_desc -->
+    <!-- page_title -->
     <h1 id="page_title">ログイン</h1>
+	<!-- page_desc -->
     <p class="desc" id="page_desc">ユーザ名とパスワードを入力してください</p>
 
     <!-- Spring Security の formLogin（POST /login）へ送信。th:action により CSRF トークンが自動付与される -->
     <form id="login_form" th:action="@{/login}" method="post" aria-labelledby="page_title" novalidate>
-      <!-- 項番4 label_user_name / 項番6 form_user_name -->
+
+      <!-- label_user_name / form_user_name -->
       <div class="field">
         <label for="form_user_name" id="label_user_name">ユーザ名</label>
         <input id="form_user_name" type="text" name="username" placeholder="ユーザ名を入力"
                autocomplete="username" autocapitalize="off" spellcheck="false">
       </div>
-      <!-- 項番5 label_password / 項番7 form_password -->
+      <!-- label_password / form_password -->
       <div class="field">
         <label for="form_password" id="label_password">パスワード</label>
         <input id="form_password" type="password" name="password" placeholder="パスワードを入力"
                autocomplete="current-password">
       </div>
 
-      <!-- 項番10〜12 エラーメッセージ（通常非表示。同時に表示されるのは1つのみ） -->
+      <!-- エラーメッセージ（通常非表示。同時に表示されるのは1つのみ） -->
       <p class="error" id="error_login" role="alert" hidden>ユーザ名もしくはパスワードが間違っています。</p>
       <p class="error" id="error_input_user_name" role="alert" hidden>ユーザ名が入力されていません。</p>
       <p class="error" id="error_input_password" role="alert" hidden>パスワードが入力されていません。</p>
+	  
+	  <!-- サーバ側での入力チェックに弾かれた場合 -->
+	  <p class="error" th:if="${param.error}" id="error_login_server" role="alert">ユーザ名もしくはパスワードが間違っています。</p>
 
-      <!-- 項番8 btn_login -->
+      <!--btn_login -->
       <button type="submit" id="btn_login">ログイン</button>
     </form>
 
-    <!-- 項番9 link_signup -->
+    <!-- link_signup -->
     <p class="signup"><a href="#signup" id="link_signup">アカウントをお持ちでない方は新規登録</a></p>
   </section>
 

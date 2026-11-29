@@ -50,8 +50,8 @@ REST APIのため、JSON形式を採用。
 
 | 項番 | リソース | HTTPメソッド | パス | 概要 | 認証要否 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 認証 | POST | /api/v1/auth/login | ログイン処理 | ログイン不要 |
-| 2 | 認証 | POST | /api/v1/auth/logout | ログアウト処理 | 要ログイン |
+| 1 | 認証 | POST | ※Spring Security採用(/login) | ログイン処理 | ログイン不要 |
+| 2 | 認証 | POST | ※Spring Security採用(/logout) | ログアウト処理 | 要ログイン |
 | 3 | ユーザ | POST | /api/v1/users | ユーザ新規登録処理 | ログイン不要 |
 | 4 | 項目 | GET | /api/v1/items | 項目一覧取得処理 | 要ログイン |
 | 5 | 項目 | GET | /api/v1/items/{id} | 項目情報取得処理 | 要ログイン |
@@ -85,8 +85,8 @@ REST APIのため、JSON形式を採用。
 | 3 | error | 必須 | HTTPステータス名 | Bad Request |
 | 4 | code | 任意 | アプリ独自で定義したエラーコード（フロント側で識別したい場合に使用） | VALIDATION_ERROR |
 | 5 | message | 必須 | ユーザーや開発者向けのエラー概要メッセージ | 入力内容に誤りがあります。 |
-| 6 | path | 必須 | 実行したエンドポイント | /api/v1/auth/login |
-| 7 | errors | 任意 | バリデーションエラー時の項目別詳細など | “field”:”user_name”, “message”:”ユーザ名は必須です” |
+| 6 | path | 必須 | 実行したエンドポイント | POST /api/v1/items |
+| 7 | errors | 任意 | バリデーションエラー時の項目別詳細など | "field":"item_name", "message":"項目名は必須です" |
 
 ## 4. 発展的仕様（後日追記する）
 
