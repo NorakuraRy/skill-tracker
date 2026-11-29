@@ -3,10 +3,20 @@
   var user = $("form_user_name"), pass = $("form_password");
   var errors = [$("error_login"), $("error_input_user_name"), $("error_input_password")];
 
+  // エラー表示をクリアする
   function clearErrors(){
-    errors.forEach(function(e){ e.hidden = true; });
+	
+	// フロント側のエラー表示を非表示にする
+    errors.forEach(function(e){ if(e) e.hidden = true; });
+	
+	// サーバ側のエラー表示も非表示にする
+    var serverErr = $("error_login_server");
+    if(serverErr){ serverErr.hidden = true; }
+	
+	// aria-invalid 属性を削除する
     user.removeAttribute("aria-invalid");
     pass.removeAttribute("aria-invalid");
+	
   }
   function show(errEl, target){
     clearErrors();

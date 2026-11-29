@@ -41,6 +41,9 @@
       <p class="error" id="error_login" role="alert" hidden>ユーザ名もしくはパスワードが間違っています。</p>
       <p class="error" id="error_input_user_name" role="alert" hidden>ユーザ名が入力されていません。</p>
       <p class="error" id="error_input_password" role="alert" hidden>パスワードが入力されていません。</p>
+	  
+	  <!-- サーバ側での入力チェックに弾かれた場合 -->
+	  <p class="error" th:if="${param.error}" id="error_login_server" role="alert">ユーザ名もしくはパスワードが間違っています。</p>
 
       <!-- 項番8 btn_login -->
       <button type="submit" id="btn_login">ログイン</button>
