@@ -13,6 +13,9 @@ import org.springframework.stereotype.Service;
 import com.example.skilltracker.dto.UserOutDto;
 import com.example.skilltracker.repository.UserRepository;
 
+/**
+ * カスタムユーザ詳細サービス.
+ */
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
 
