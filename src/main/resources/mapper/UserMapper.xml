@@ -4,6 +4,13 @@
   "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.skilltracker.mapper.UserMapper">
 
+  <!-- 該当するユーザをカウントする。戻り値はint型 -->
+  <select id="count001" resultType="int">
+    SELECT COUNT(*)
+    FROM users
+    WHERE user_name = #{userName}
+  </select>
+
   <select id="select001" resultType="com.example.skilltracker.entity.UserEntity">
     SELECT
         user_id,
@@ -12,7 +19,22 @@
         created_at,
         updated_at
     FROM users
-    WHERE user_name = #{userName};
+    WHERE user_name = #{userName}
   </select>
+
+  <insert id="insert001" parameterType="com.example.skilltracker.entity.UserEntity">
+    INSERT INTO users (
+      user_name,
+      password,
+      created_at,
+      updated_at
+    )
+    VALUES (
+      #{userName},
+      #{password},
+      CURRENT_TIMESTAMP,
+      CURRENT_TIMESTAMP
+    )
+  </insert>
 
 </mapper>

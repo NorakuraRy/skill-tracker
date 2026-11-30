@@ -48,17 +48,20 @@ REST APIのため、JSON形式を採用。
 
 ## 2. エンドポイント一覧
 
+※本一覧はJSON形式を扱うREST APIを対象としています。
+- ユーザ登録処理（GET /register、POST /register）は画面遷移として扱うため、本一覧の対象外としています。
+- ログイン・ログアウト（/login、/logout）に関してはSpring Securityを採用しているためJSONベースのREST APIとは異なりますが、リクエストの受付として例外的に記載しています。
+
 | 項番 | リソース | HTTPメソッド | パス | 概要 | 認証要否 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 認証 | POST | ※Spring Security採用(/login) | ログイン処理 | ログイン不要 |
 | 2 | 認証 | POST | ※Spring Security採用(/logout) | ログアウト処理 | 要ログイン |
-| 3 | ユーザ | POST | /api/v1/users | ユーザ新規登録処理 | ログイン不要 |
-| 4 | 項目 | GET | /api/v1/items | 項目一覧取得処理 | 要ログイン |
-| 5 | 項目 | GET | /api/v1/items/{id} | 項目情報取得処理 | 要ログイン |
-| 6 | 項目 | POST | /api/v1/items | 項目新規登録処理 | 要ログイン |
-| 7 | 項目 | PUT | /api/v1/items/{id} | 項目更新処理 | 要ログイン |
-| 8 | 項目 | PATCH | /api/v1/items/{id}/complete | タスク完了状態更新処理 | 要ログイン |
-| 9 | 項目 | DELETE | /api/v1/items/{id} | 項目削除処理 | 要ログイン |
+| 3 | 項目 | GET | /api/v1/items | 項目一覧取得処理 | 要ログイン |
+| 4 | 項目 | GET | /api/v1/items/{id} | 項目情報取得処理 | 要ログイン |
+| 5 | 項目 | POST | /api/v1/items | 項目新規登録処理 | 要ログイン |
+| 6 | 項目 | PUT | /api/v1/items/{id} | 項目更新処理 | 要ログイン |
+| 7 | 項目 | PATCH | /api/v1/items/{id}/complete | タスク完了状態更新処理 | 要ログイン |
+| 8 | 項目 | DELETE | /api/v1/items/{id} | 項目削除処理 | 要ログイン |
 
 ## 3. ステータスコードとエラーハンドリング
 

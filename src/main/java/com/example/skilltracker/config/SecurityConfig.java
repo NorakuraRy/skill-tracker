@@ -22,6 +22,7 @@ public class SecurityConfig {
 	/** 未ログインでアクセス可能なURLの配列. */
 	private static final String[] PERMIT_URL_ARRAY = {
 			"/login",
+			"/register",
 			"/css/**",
 			"/js/**"
 	};

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>新規ユーザ登録 | SkillTracker</title>
+  <link rel="stylesheet" th:href="@{/css/register.css}" href="../../static/css/register.css">
+</head>
+<body>
+  <main class="card">
+    <!-- app_title -->
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
+      <span id="app_title">SkillTracker</span>
+    </div>
+
+    <!-- page_title / page_desc -->
+    <h1 id="page_title">新規ユーザ登録</h1>
+    <p class="desc" id="page_desc">ユーザ名とパスワードを設定してください</p>
+
+    <form id="register_form" th:action="@{/register}" action="/register" method="post" novalidate>
+      <!-- ユーザ名 -->
+      <div class="field">
+        <label for="form_user_name" id="label_user_name">ユーザ名</label>
+        <input type="text" id="form_user_name" name="userName" placeholder="ユーザ名を入力" autocomplete="userName">
+        <p class="hint" id="label_user_name_hint">すでに使われているユーザ名は登録できません。</p>
+      </div>
+
+      <!-- パスワード -->
+      <div class="field">
+        <label for="form_password" id="label_password">パスワード</label>
+        <input type="password" id="form_password" name="password" placeholder="パスワードを入力" autocomplete="new-password">
+      </div>
+
+      <!-- エラーメッセージ（パスワード入力欄と登録ボタンの間・通常非表示） -->
+      <p class="error" id="error_register_unique" role="alert" hidden>すでに使用されているユーザ名です。</p>
+      <p class="error" id="error_input_empty" role="alert" hidden></p>
+      <p class="error" id="error_input_user_name_size" role="alert" hidden>ユーザ名は50文字以下で設定してください。</p>
+      <p class="error" id="error_input_password_size" role="alert" hidden>パスワードは8文字以上、32文字以下で設定してください。</p>
+
+      <button type="submit" id="btn_register">登録</button>
+    </form>
+
+    <p class="switch">
+      <a id="link_login" th:href="@{/login}" href="login.html">既にアカウントをお持ちの方はログイン</a>
+    </p>
+  </main>
+
+  <script th:src="@{/js/register.js}" src="../../static/js/register.js"></script>
+</body>
+</html>
