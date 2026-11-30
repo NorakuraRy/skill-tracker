@@ -9,6 +9,7 @@ import java.util.List;
 import org.springframework.stereotype.Repository;
 
 import com.example.skilltracker.dto.UserOutDto;
+import com.example.skilltracker.dto.UserRegisterInDto;
 import com.example.skilltracker.entity.UserEntity;
 import com.example.skilltracker.mapper.UserMapper;
 
@@ -28,6 +29,22 @@ public class UserRepositoryImpl implements UserRepository {
 	 */
 	public UserRepositoryImpl(UserMapper userMapper) {
 		this.userMapper = userMapper;
+	}
+	
+	/**
+	 * { @inheritDoc }.
+	 */
+	@Override
+	public int count001(String userName) {
+		
+		// 入力チェック
+		if(userName == null || userName.isEmpty()) {
+			throw new IllegalArgumentException("ユーザ名がnullまたは空です。");
+		}
+		
+		// ユーザ名に基づいてユーザ情報の件数を取得する
+		return userMapper.count001(userName);
+		
 	}
 
 	/**
@@ -59,6 +76,36 @@ public class UserRepositoryImpl implements UserRepository {
 			
 		return userOutDto;
 		
+	}
+	
+	/**
+	 * { @inheritDoc }.
+	 */
+	@Override
+	public boolean insert001(UserRegisterInDto userRegisterInDto) {
+		
+		// 入力DTOのバリデーション
+		if(userRegisterInDto == null) {
+			throw new IllegalArgumentException("ユーザ登録情報がnullです。");
+		}else if(userRegisterInDto.getUserName() == null || userRegisterInDto.getUserName().isEmpty()) {
+			throw new IllegalArgumentException("ユーザ名がnullまたは空です。");
+		} else if(userRegisterInDto.getPassword() == null || userRegisterInDto.getPassword().isEmpty()) {
+			throw new IllegalArgumentException("パスワードがnullまたは空です。");
+		}
+		
+		// UserEntityに変換する
+		UserEntity userEntity = new UserEntity();
+		userEntity.setUserName(userRegisterInDto.getUserName());
+		userEntity.setPassword(userRegisterInDto.getPassword());
+		
+		// ユーザ情報を登録する
+		long resulut = userMapper.insert001(userEntity);
+		
+		if(resulut <= 0) {
+			throw new IllegalStateException("ユーザ情報の登録に失敗しました。");
+		}
+		
+		return true;
 	}
 
 }

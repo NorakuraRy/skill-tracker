@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -52,7 +52,7 @@
     </form>
 
     <!-- link_signup -->
-    <p class="signup"><a href="#signup" id="link_signup">アカウントをお持ちでない方は新規登録</a></p>
+    <p class="signup"><a th:href="@{/register}" id="link_signup">アカウントをお持ちでない方は新規登録</a></p>
   </section>
 
   <!-- 遷移先のプレースホルダー（実装時は各画面へ置き換え） -->
