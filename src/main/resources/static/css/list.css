@@ -1,0 +1,142 @@
+/* ==========================================================================
+   SCR-101 一覧表示画面 スタイル（style.css / register.css と同じトークン）
+   ========================================================================== */
+:root{
+  color-scheme:light;
+  --bg:#eef1f5; --card:#ffffff; --ink:#16202e; --sub:#5d6b7e; --line:#d5dbe4;
+  --field:#f6f8fb; --accent:#2f4bd8; --accent-ink:#ffffff; --accent-hover:#2339b8;
+  --error:#d4283c; --error-bg:#fdecee; --ring:rgba(47,75,216,.28); --shadow:0 18px 48px rgba(22,32,46,.08);
+  --bar:#c3cdf5; --done:#1f9d63;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f141c; --card:#171e29; --ink:#e8edf5; --sub:#9aa7ba; --line:#2b3544;
+    --field:#0f141c; --accent:#6f86ff; --accent-ink:#0b1020; --accent-hover:#8a9cff;
+    --error:#ff7a88; --error-bg:#2a1a1f; --ring:rgba(111,134,255,.35); --shadow:0 18px 48px rgba(0,0,0,.4);
+    --bar:#2d3a6b; --done:#4cd694;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f141c; --card:#171e29; --ink:#e8edf5; --sub:#9aa7ba; --line:#2b3544;
+  --field:#0f141c; --accent:#6f86ff; --accent-ink:#0b1020; --accent-hover:#8a9cff;
+  --error:#ff7a88; --error-bg:#2a1a1f; --ring:rgba(111,134,255,.35); --shadow:0 18px 48px rgba(0,0,0,.4);
+  --bar:#2d3a6b; --done:#4cd694;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  margin:0; min-height:100vh; background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit; color:inherit}
+button:focus-visible{outline:3px solid var(--ring); outline-offset:2px}
+
+/* ---------- ヘッダ ---------- */
+.header{
+  display:flex; align-items:center; justify-content:space-between;
+  height:64px; padding:0 24px; background:var(--card); border-bottom:1px solid var(--line);
+}
+.brand{display:flex; align-items:center; gap:10px}
+.mark{display:flex; align-items:flex-end; gap:3px; height:22px}
+.mark i{display:block; width:5px; border-radius:2px; background:var(--bar)}
+.mark i:nth-child(1){height:9px}
+.mark i:nth-child(2){height:15px}
+.mark i:nth-child(3){height:22px; background:var(--accent)}
+.brand span{font-family:"Plus Jakarta Sans","Noto Sans JP",sans-serif; font-weight:800; font-size:20px; letter-spacing:-.01em}
+
+.user{position:relative}
+.user-btn{
+  padding:8px 12px; border:0; border-radius:8px; background:transparent; font-size:14px; cursor:pointer;
+}
+.user-btn:hover{background:var(--field)}
+.user .popup{top:calc(100% + 4px); right:0}
+
+/* ---------- メイン ---------- */
+.main{max-width:720px; margin:0 auto; padding:24px 24px 64px}
+
+/* ステータスフィルタ */
+.filters{display:flex; justify-content:flex-end; gap:8px; margin-bottom:24px}
+.filter{
+  min-width:72px; height:36px; padding:0 14px; border:1px solid var(--line); border-radius:8px;
+  background:var(--card); color:var(--sub); font-size:13px; font-weight:700; cursor:pointer;
+  transition:background .15s, color .15s, border-color .15s;
+}
+.filter:hover{border-color:var(--sub)}
+.filter.is-active{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+
+.empty{margin:48px 0; text-align:center; font-size:14px; color:var(--sub)}
+
+/* ---------- ツリー ---------- */
+.tree{list-style:none; margin:0; padding:0; background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); overflow:visible}
+.tree:empty{display:none}
+.row{
+  display:flex; align-items:center; gap:8px; min-height:52px; padding:6px 12px 6px 12px;
+  border-bottom:1px solid var(--line);
+}
+.tree > .row:last-child{border-bottom:0}
+.row .indent{flex:none}
+.toggle{
+  flex:none; display:flex; align-items:center; justify-content:center; width:28px; height:28px;
+  border:0; border-radius:8px; background:transparent; color:var(--sub); cursor:pointer;
+  transition:background .15s, color .15s;
+}
+.toggle:hover{background:var(--bar); color:var(--accent)}
+.toggle svg{transition:transform .18s ease}
+.toggle[aria-expanded="true"] svg{transform:rotate(90deg)}
+.toggle-space{flex:none; width:28px}
+.name{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px}
+.row.category .name{font-weight:700}
+.status{flex:none; width:84px; text-align:right; font-size:13px; color:var(--sub)}
+.status.completed{color:var(--done)}
+.status.in_progress{color:var(--accent)}
+.progress{flex:none; width:48px; text-align:right; font-size:13px; font-variant-numeric:tabular-nums}
+.row.task .check{flex:none; margin:0 14px 0 0; width:18px; height:18px; accent-color:var(--accent); cursor:pointer}
+.row.task .name.done{color:var(--sub); text-decoration:line-through}
+.kebab{
+  flex:none; position:relative; width:32px; height:32px; border:0; border-radius:8px;
+  background:transparent; cursor:pointer; font-size:18px; line-height:1; color:var(--sub);
+}
+.kebab:hover{background:var(--field); color:var(--ink)}
+
+/* 追加ボタン */
+.add{
+  display:block; width:120px; height:44px; margin:28px auto 0; border:0; border-radius:10px; cursor:pointer;
+  font-size:15px; font-weight:700; letter-spacing:.04em; color:var(--accent-ink); background:var(--accent);
+  transition:background .15s, transform .1s;
+}
+.add:hover{background:var(--accent-hover)}
+.add:active{transform:translateY(1px)}
+
+/* ---------- ポップアップメニュー ---------- */
+.popup{
+  position:absolute; z-index:20; min-width:128px; padding:4px;
+  background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow);
+}
+.popup form{margin:0}
+.menu-item{
+  display:block; width:100%; padding:9px 12px; border:0; border-radius:6px; background:transparent;
+  text-align:left; font-size:14px; cursor:pointer;
+}
+.menu-item:hover{background:var(--field)}
+.menu-item.danger{color:var(--error)}
+
+/* ---------- トースト ---------- */
+.toast{
+  position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%);
+  max-width:calc(100% - 48px); padding:12px 18px; border-radius:10px; font-size:14px;
+  color:var(--error); background:var(--error-bg); border:1px solid var(--error); box-shadow:var(--shadow);
+}
+
+@media (max-width:480px){
+  .header{padding:0 16px}
+  .main{padding:16px 12px 48px}
+  .status{width:64px; font-size:12px}
+  .progress{width:40px; font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
