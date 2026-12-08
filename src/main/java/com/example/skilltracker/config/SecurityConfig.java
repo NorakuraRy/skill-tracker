@@ -12,6 +12,8 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+import com.example.skilltracker.security.RestAuthenticationEntryPoint;
+
 /**
  * Spring Securityの設定クラス.
  */
@@ -44,7 +46,8 @@ public class SecurityConfig {
 	 * @throws Exception 例外
 	 */
 	@Bean
-	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
+	public SecurityFilterChain securityFilterChain(HttpSecurity http,
+			RestAuthenticationEntryPoint restAuthenticationEntryPoint) throws Exception{
 		
 		http.authorizeHttpRequests(
 				auth -> auth
@@ -70,6 +73,12 @@ public class SecurityConfig {
 				.logoutSuccessUrl(LOGOUT_URL)
 				// アクセス許可
 				.permitAll());
+		
+		// /api/** の未認証は 401 を返す
+		http.exceptionHandling(ex -> ex
+				.defaultAuthenticationEntryPointFor(
+						restAuthenticationEntryPoint,
+						request -> request.getRequestURI().startsWith(request.getContextPath() + "/api/")));
 		
 		return http.build();
 	}

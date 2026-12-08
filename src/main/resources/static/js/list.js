@@ -7,7 +7,7 @@
      バックエンド（GET /api/v1/items 等）実装後は false にする。
      APIのJSON項目名は仮定：itemId / itemName / itemTypeId(1:分類,2:タスク) / parentItemId / isCompleted
      ------------------------------------------------------------------ */
-  var USE_MOCK = false;
+  var USE_MOCK = true;
   var TYPE_CATEGORY = 1, TYPE_TASK = 2;
   var API = "/api/v1/items";
 
@@ -41,13 +41,16 @@
 
   function api(method, path, body){
     if(USE_MOCK){ return mockApi(method, path); }
-    var headers = {"Content-Type":"application/json"};
+    var headers = {"Accept":"application/json"};
+    if(body){ headers["Content-Type"] = "application/json"; }
     var tk = document.querySelector('meta[name="_csrf"]'), hd = document.querySelector('meta[name="_csrf_header"]');
     if(tk && hd && tk.content){ headers[hd.content] = tk.content; }
     return fetch(path, {method:method, headers:headers, credentials:"same-origin",
         body: body ? JSON.stringify(body) : undefined}).then(function(res){
-      if(res.status === 401){ // ERR_AUTH_002：再度ログインしてください。
-        location.href = "/login"; return Promise.reject(res);
+      if(res.status === 401){ // ERR_AUTH_002：トースト表示後にログイン画面へ遷移
+        toast("再度ログインしてください。");
+        setTimeout(function(){ location.href = "/login"; }, 1500);
+        return new Promise(function(){}); // 後続のcatch（ERR_COM_004）を走らせない
       }
       if(!res.ok){ return Promise.reject(res); }
       return res.status === 204 ? null : res.json().catch(function(){ return null; });
@@ -123,7 +126,6 @@
     roots.forEach(function(n){ if(n.show){ renderNode(tree, n, 0); } });
   }
 
-  // ツリーの各ノードを描画する
   function el(tag, cls, text){
     var e = document.createElement(tag);
     if(cls){ e.className = cls; }
@@ -131,7 +133,6 @@
     return e;
   }
 
-  // 再帰的に描画する
   function renderNode(parent, node, depth){
     var i = node.item, isCat = i.itemTypeId === TYPE_CATEGORY;
     var li = el("li", "row " + (isCat ? "category" : "task"));
