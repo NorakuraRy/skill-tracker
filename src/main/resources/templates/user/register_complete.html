@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>アカウント作成完了 | SkillTracker</title>
+  <link rel="stylesheet" th:href="@{/css/register_complete.css}" href="../../static/css/register_complete.css">
+</head>
+<body>
+  <main class="card">
+    <!-- complete_icon：チェックマーク（装飾画像のためスクリーンリーダーには読み上げさせない） -->
+    <div class="complete-icon" id="complete_icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor"
+           stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12.5l4.5 4.5L19 7.5"/>
+      </svg>
+    </div>
+
+    <!-- complete_label：完了メッセージ -->
+    <h1 id="complete_label" role="status">アカウント作成が完了しました</h1>
+
+    <!-- link_login：SCR-001 ログイン画面へ遷移 -->
+    <p class="login-link">
+      <a id="link_login" th:href="@{/login}" href="login.html">ログインはこちら</a>
+    </p>
+  </main>
+
+</body>
+</html>

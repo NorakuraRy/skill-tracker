@@ -11,3 +11,8 @@ buildNumber.properties
 .mvn/wrapper/maven-wrapper.jar
 /.metadata/
 /Servers/
+
+.classpath
+.project
+.settings/
+*.log

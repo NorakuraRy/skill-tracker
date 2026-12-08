@@ -4,9 +4,11 @@
 
 ### 1.1. ベースURL
 
-開発環境：[http://localhost:8080/api/v1](http://localhost:8080/api/v1)
+開発環境：http://localhost:8080
 
-本番環境：https://skill-tracker.azurewebsites.net/api/v1
+本番環境：https://skill-tracker.azurewebsites.net
+
+※各APIのパスは /api/v1/... から記載する。
 
 ### 1.2. 通信フォーマット
 
@@ -22,6 +24,10 @@ REST APIのため、JSON形式を採用。
 
 ログアウト時はセッションを破棄し、クッキーを無効化する。
 
+- ログインユーザのユーザIDはセッションの認証情報から取得する。リクエストパラメータ・ボディでは受け取らない。
+- 他ユーザのリソースを指定された場合は、存在しないものとして扱う（404）。
+- /api/** への未認証アクセスは、401 を返却する（ボディは共通エラーフォーマット、code は ERR_AUTH_002）。
+
 ### 1.4. 共通ヘッダー
 
 #### 1.4.1. リクエストヘッダ（クライアント ➔ サーバー）
@@ -33,7 +39,7 @@ REST APIのため、JSON形式を採用。
 | Content-Type | application/json | 必須※ | リクエストボディにJSONデータを送信する場合に指定する。 |
 | Accept | application/json | 必須 | サーバーからのレスポンスとしてJSON形式を期待することを指定する。 |
 | Cookie | JSESSIONID=<session_id> | 条件付き | 認証済みセッションを維持するため、ブラウザまたはクライアントから自動送信される。 |
-| X-XSRF-TOKEN | <csrf_token> | 条件付き | Spring SecurityのCSRF対策が有効な場合、状態変更（POST/PUT/DELETE等）のリクエストで付与する。 |
+| CSRFトークンヘッダ | <csrf_token> | 条件付き | 状態変更（POST/PUT/PATCH/DELETE）のリクエストで付与する。ヘッダ名・値は画面の <meta name="_csrf_header"> / <meta name="_csrf"> から取得する（Spring Security既定のヘッダ名は X-CSRF-TOKEN）。 |
 
 ※GET リクエストなどボディを持たないリクエストでは Content-Type は不要です。
 
@@ -44,21 +50,24 @@ REST APIのため、JSON形式を採用。
 | ヘッダー名 | 値 (Value) | 説明 |
 | --- | --- | --- |
 | Content-Type | application/json;charset=UTF-8 | レスポンスボディがUTF-8エンコードされたJSONであることを示す。 |
-| Set-Cookie | JSESSIONID=<session_id>; Path=/; HttpOnly; SameSite=Lax | ログイン成功時にサーバーから発行され、クライアントのCookieに保存される。 |
+| Set-Cookie | JSESSIONID=<session_id>; Path=/; HttpOnly | ログイン成功時にサーバーから発行され、クライアントのCookieに保存。 |
 
 ## 2. エンドポイント一覧
 
+※本一覧はJSON形式を扱うREST APIを対象としています。
+- 画面表示（GET /login、GET /register、GET /list）およびユーザ登録処理（POST /register）は画面遷移として扱うため、本一覧の対象外としています。
+- ログイン・ログアウト（/login、/logout）に関してはSpring Securityを採用しているためJSONベースのREST APIとは異なりますが、リクエストの受付として例外的に記載しています。
+
 | 項番 | リソース | HTTPメソッド | パス | 概要 | 認証要否 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 認証 | POST | /api/v1/auth/login | ログイン処理 | ログイン不要 |
-| 2 | 認証 | POST | /api/v1/auth/logout | ログアウト処理 | 要ログイン |
-| 3 | ユーザ | POST | /api/v1/users | ユーザ新規登録処理 | ログイン不要 |
-| 4 | 項目 | GET | /api/v1/items | 項目一覧取得処理 | 要ログイン |
-| 5 | 項目 | GET | /api/v1/items/{id} | 項目情報取得処理 | 要ログイン |
-| 6 | 項目 | POST | /api/v1/items | 項目新規登録処理 | 要ログイン |
-| 7 | 項目 | PUT | /api/v1/items/{id} | 項目更新処理 | 要ログイン |
-| 8 | 項目 | PATCH | /api/v1/items/{id}/complete | タスク完了状態更新処理 | 要ログイン |
-| 9 | 項目 | DELETE | /api/v1/items/{id} | 項目削除処理 | 要ログイン |
+| 1 | 認証 | POST | ※Spring Security採用(/login) | ログイン処理 | ログイン不要 |
+| 2 | 認証 | POST | ※Spring Security採用(/logout) | ログアウト処理 | 要ログイン |
+| 3 | 項目 | GET | /api/v1/items | 項目一覧取得処理 | 要ログイン |
+| 4 | 項目 | GET | /api/v1/items/{id} | 項目情報取得処理 | 要ログイン |
+| 5 | 項目 | POST | /api/v1/items | 項目新規登録処理 | 要ログイン |
+| 6 | 項目 | PUT | /api/v1/items/{id} | 項目更新処理 | 要ログイン |
+| 7 | 項目 | PATCH | /api/v1/items/{id}/complete | タスク完了状態更新処理 | 要ログイン |
+| 8 | 項目 | DELETE | /api/v1/items/{id} | 項目削除処理 | 要ログイン |
 
 ## 3. ステータスコードとエラーハンドリング
 
@@ -67,12 +76,11 @@ REST APIのため、JSON形式を採用。
 | ステータスコード | 名称 | 概要 |
 | --- | --- | --- |
 | 200 | OK | 対象API実行の成功 |
-| 400 | Bad Request | リクエストパラメータやJSONなどの型不正 |
-| 401 | Unauthorized | 未認証 |
-| 403 | Forbidden | 他ユーザーのリソースを更新しようとした場合 |
-| 404 | Not Found | 指定したIDのリソースが存在しない、URLパスが存在しない場合 |
-| 409 | Conflict | 主キー及び一意制約のデータについて重複した場合 |
-| 500 | Unexpected Error | 予期せぬ例外 |
+| 400 | Bad Request | 入力値の不正、および業務ルール違反（一意制約の重複、親子関係の不整合など） |
+| 401 | Unauthorized | 未認証・セッション切れ |
+| 403 | Forbidden | CSRFトークンが不正・未付与の場合 |
+| 404 | Not Found | 指定したIDのリソースが存在しない場合、および他ユーザーのリソースを指定した場合 |
+| 500 | Internal Server Error | 予期せぬ例外 |
 
 #### 3.2. エラーレスポンス共通フォーマット
 
@@ -80,14 +88,43 @@ REST APIのため、JSON形式を採用。
 
 | 項番 | キー | 必須/任意 | 概要 | 例 |
 | --- | --- | --- | --- | --- |
-| 1 | timestamp | 必須 | エラー発生日時 | 2026-11-19T10:35:00 |
+| 1 | timestamp | 必須 | エラー発生日時（ISO 8601、秒まで） | 2026-12-02T10:35:00 |
 | 2 | status | 必須 | HTTPステータスコード | 400 |
 | 3 | error | 必須 | HTTPステータス名 | Bad Request |
-| 4 | code | 任意 | アプリ独自で定義したエラーコード（フロント側で識別したい場合に使用） | VALIDATION_ERROR |
-| 5 | message | 必須 | ユーザーや開発者向けのエラー概要メッセージ | 入力内容に誤りがあります。 |
-| 6 | path | 必須 | 実行したエンドポイント | /api/v1/auth/login |
-| 7 | errors | 任意 | バリデーションエラー時の項目別詳細など | “field”:”user_name”, “message”:”ユーザ名は必須です” |
+| 4 | code | 必須 | エラーメッセージ一覧のエラーメッセージID（フロント側での識別に使用） | ERR_ITEM_003 |
+| 5 | message | 必須 | エラーメッセージ一覧のテンプレートに引数を展開した文言 | 分類項目の場合、項目名は重複しないものを設定してください。 |
+| 6 | path | 必須 | リクエストパス | /api/v1/items |
+| 7 | errors | 必須 | 項目別の詳細（なければ空配列） | [{"field":"itemName","message":"項目名が入力されていません。"}] |
+
+※errors[].field はリクエストJSONのキー名（キャメルケース）に合わせる。
+
+例（401）：
+
+```json
+{
+  "timestamp": "2026-12-02T10:35:00",
+  "status": 401,
+  "error": "Unauthorized",
+  "code": "ERR_AUTH_002",
+  "message": "再度ログインしてください。",
+  "path": "/api/v1/items",
+  "errors": []
+}
+```
+
+#### 3.3. ステータスとエラーメッセージIDの対応
+
+| ステータス | code（エラーメッセージID） | 発生API |
+| --- | --- | --- |
+| 400 | ERR_COM_001 / ERR_COM_002 | 項目新規登録・項目更新（入力チェック） |
+| 400 | ERR_ITEM_001 | 項目更新（子要素を持つ分類をタスクへ変更） |
+| 400 | ERR_ITEM_003 | 項目新規登録・項目更新（分類名の重複） |
+| 400 | ERR_ITEM_002 | 項目削除（削除失敗） |
+| 401 | ERR_AUTH_002 | 要ログインの全API |
+| 404 | ERR_ITEM_004 | 項目情報取得・更新・完了状態更新・削除 |
+| 500 | ERR_COM_004 | 全API |
 
 ## 4. 発展的仕様（後日追記する）
 
-- ページネーション、バリデーション方針など
+- ページネーション：現状は全件返却（ページネーションなし）
+- バリデーション方針など

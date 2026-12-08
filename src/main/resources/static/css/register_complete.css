@@ -1,0 +1,112 @@
+/* ==========================================================================
+   SCR-003 ユーザ登録完了画面 スタイル
+   ログイン画面（style.css）・ユーザ登録画面（register.css）と同じデザイントークンを使用
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   カラー・テーマ定義（CSS変数）
+   -------------------------------------------------------------------------- */
+/* ライトモード（既定） */
+:root{
+  color-scheme:light;
+  --bg:#eef1f5;            /* ページ背景 */
+  --card:#ffffff;          /* カード背景 */
+  --ink:#16202e;           /* 本文の文字色 */
+  --sub:#5d6b7e;           /* 補足文の文字色 */
+  --line:#d5dbe4;          /* 枠線 */
+  --accent:#2f4bd8;        /* アクセント色（チェック・リンクのホバー） */
+  --accent-hover:#2339b8;  /* アクセント色のホバー */
+  --ring:rgba(47,75,216,.28);                /* フォーカスリング */
+  --shadow:0 18px 48px rgba(22,32,46,.08);   /* カードの影 */
+  --bar:#c3cdf5;           /* チェックアイコンの円の背景（淡色） */
+  box-sizing:border-box;
+  /* ノッチ付き端末などのセーフエリア対応 */
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+
+/* ダークモード（OS設定に追従。data-theme="light" 指定時は除外） */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f141c; --card:#171e29; --ink:#e8edf5; --sub:#9aa7ba; --line:#2b3544;
+    --accent:#6f86ff; --accent-hover:#8a9cff;
+    --ring:rgba(111,134,255,.35); --shadow:0 18px 48px rgba(0,0,0,.4);
+    --bar:#2d3a6b;
+  }
+}
+
+/* ダークモード（data-theme="dark" で明示指定した場合） */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f141c; --card:#171e29; --ink:#e8edf5; --sub:#9aa7ba; --line:#2b3544;
+  --accent:#6f86ff; --accent-hover:#8a9cff;
+  --ring:rgba(111,134,255,.35); --shadow:0 18px 48px rgba(0,0,0,.4);
+  --bar:#2d3a6b;
+}
+
+/* --------------------------------------------------------------------------
+   ベース
+   -------------------------------------------------------------------------- */
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%}
+
+/* カードを画面中央に配置 */
+body{
+  margin:0; min-height:100%; background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  display:flex; align-items:center; justify-content:center; padding:24px;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* --------------------------------------------------------------------------
+   カード（完了メッセージの外枠）※内容は中央揃え
+   -------------------------------------------------------------------------- */
+.card{
+  width:100%; max-width:420px; background:var(--card); border:1px solid var(--line);
+  border-radius:20px; padding:48px 36px 44px; box-shadow:var(--shadow);
+  text-align:center;
+}
+
+/* --------------------------------------------------------------------------
+   チェックマーク（complete_icon）
+   -------------------------------------------------------------------------- */
+/* 円形の背景 + アクセント色のチェック。表示時に軽く拡大するアニメーション */
+.complete-icon{
+  display:flex; align-items:center; justify-content:center;
+  width:96px; height:96px; margin:0 auto 28px; border-radius:50%;
+  background:var(--bar); color:var(--accent);
+  animation:pop .45s cubic-bezier(.2,.9,.3,1.2) both;
+}
+@keyframes pop{
+  from{transform:scale(.6); opacity:0}
+  to{transform:scale(1); opacity:1}
+}
+
+/* --------------------------------------------------------------------------
+   完了メッセージ（complete_label）
+   -------------------------------------------------------------------------- */
+h1{margin:0 0 28px; font-size:24px; font-weight:700; letter-spacing:.01em; line-height:1.4}
+
+/* --------------------------------------------------------------------------
+   ログイン画面へのリンク（link_login）
+   -------------------------------------------------------------------------- */
+.login-link{margin:0; font-size:15px}
+.login-link a{color:var(--ink); text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--line); transition:color .15s, text-decoration-color .15s}
+.login-link a:hover{color:var(--accent); text-decoration-color:var(--accent)}
+/* キーボード操作時のフォーカス表示 */
+a:focus-visible{outline:3px solid var(--ring); outline-offset:3px; border-radius:4px}
+
+/* --------------------------------------------------------------------------
+   レスポンシブ・アクセシビリティ
+   -------------------------------------------------------------------------- */
+/* スマートフォン幅：カードの余白と角丸を縮小 */
+@media (max-width:480px){
+  .card{padding:40px 24px 36px; border-radius:16px}
+  h1{font-size:21px}
+}
+
+/* OSの「視差効果を減らす」設定時はアニメーション・トランジションを無効化 */
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+  .complete-icon{animation:none}
+}

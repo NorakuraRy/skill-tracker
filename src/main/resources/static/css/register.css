@@ -1,0 +1,161 @@
+/* ==========================================================================
+   SCR-002 ユーザ登録画面 スタイル
+   ログイン画面（style.css）と同じデザイントークンを使用し、統一感を保つ
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   カラー・テーマ定義（CSS変数）
+   -------------------------------------------------------------------------- */
+/* ライトモード（既定） */
+:root{
+  color-scheme:light;
+  --bg:#eef1f5;            /* ページ背景 */
+  --card:#ffffff;          /* カード背景 */
+  --ink:#16202e;           /* 本文の文字色 */
+  --sub:#5d6b7e;           /* 補足文・プレースホルダの文字色 */
+  --line:#d5dbe4;          /* 枠線 */
+  --field:#f6f8fb;         /* 入力欄の背景 */
+  --accent:#2f4bd8;        /* アクセント色（ボタン・フォーカス） */
+  --accent-ink:#ffffff;    /* アクセント色上の文字色 */
+  --accent-hover:#2339b8;  /* ボタンのホバー色 */
+  --error:#d4283c;         /* エラー文字色（赤文字） */
+  --error-bg:#fdecee;      /* エラー背景 */
+  --ring:rgba(47,75,216,.28);                /* フォーカスリング */
+  --shadow:0 18px 48px rgba(22,32,46,.08);   /* カードの影 */
+  --bar:#c3cdf5;           /* ロゴマークの棒（淡色） */
+  box-sizing:border-box;
+  /* ノッチ付き端末などのセーフエリア対応 */
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+
+/* ダークモード（OS設定に追従。data-theme="light" 指定時は除外） */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f141c; --card:#171e29; --ink:#e8edf5; --sub:#9aa7ba; --line:#2b3544;
+    --field:#0f141c; --accent:#6f86ff; --accent-ink:#0b1020; --accent-hover:#8a9cff;
+    --error:#ff7a88; --error-bg:#2a1a1f; --ring:rgba(111,134,255,.35); --shadow:0 18px 48px rgba(0,0,0,.4);
+    --bar:#2d3a6b;
+  }
+}
+
+/* ダークモード（data-theme="dark" で明示指定した場合） */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f141c; --card:#171e29; --ink:#e8edf5; --sub:#9aa7ba; --line:#2b3544;
+  --field:#0f141c; --accent:#6f86ff; --accent-ink:#0b1020; --accent-hover:#8a9cff;
+  --error:#ff7a88; --error-bg:#2a1a1f; --ring:rgba(111,134,255,.35); --shadow:0 18px 48px rgba(0,0,0,.4);
+  --bar:#2d3a6b;
+}
+
+/* --------------------------------------------------------------------------
+   ベース
+   -------------------------------------------------------------------------- */
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%}
+
+/* カードを画面中央に配置 */
+body{
+  margin:0; min-height:100%; background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  display:flex; align-items:center; justify-content:center; padding:24px;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* --------------------------------------------------------------------------
+   カード（登録フォームの外枠）
+   -------------------------------------------------------------------------- */
+.card{
+  width:100%; max-width:420px; background:var(--card); border:1px solid var(--line);
+  border-radius:20px; padding:40px 36px 32px; box-shadow:var(--shadow);
+}
+
+/* --------------------------------------------------------------------------
+   ブランド（app_title：ロゴマーク + アプリ名）
+   -------------------------------------------------------------------------- */
+.brand{display:flex; align-items:center; gap:10px; margin:0 0 36px}
+
+/* ロゴマーク：高さの違う3本の棒（成長を表現）。右端のみアクセント色 */
+.mark{display:flex; align-items:flex-end; gap:3px; height:22px}
+.mark i{display:block; width:5px; border-radius:2px; background:var(--bar)}
+.mark i:nth-child(1){height:9px}
+.mark i:nth-child(2){height:15px}
+.mark i:nth-child(3){height:22px; background:var(--accent)}
+
+/* アプリ名 */
+.brand span{font-family:"Plus Jakarta Sans","Noto Sans JP",sans-serif; font-weight:800; font-size:20px; letter-spacing:-.01em}
+
+/* --------------------------------------------------------------------------
+   見出し・説明文（page_title / page_desc）
+   -------------------------------------------------------------------------- */
+h1{margin:0 0 8px; font-size:28px; font-weight:700; letter-spacing:.01em; line-height:1.3}
+.desc{margin:0 0 32px; font-size:14px; color:var(--sub); line-height:1.7}
+
+/* --------------------------------------------------------------------------
+   入力フォーム（ラベル・入力欄・補足文）
+   -------------------------------------------------------------------------- */
+/* 1項目分のまとまり（ラベル + 入力欄 + 補足文） */
+.field{margin-bottom:20px}
+
+/* 入力欄のラベル（label_user_name / label_password） */
+label{display:block; margin-bottom:8px; font-size:13px; font-weight:500}
+
+/* テキスト・パスワード入力欄（form_user_name / form_password） */
+input{
+  width:100%; height:48px; padding:0 16px; font:inherit; font-size:15px; color:var(--ink);
+  background:var(--field); border:1px solid var(--line); border-radius:10px; outline:none;
+  transition:border-color .15s, box-shadow .15s, background .15s;
+}
+input::placeholder{color:var(--sub); opacity:.75}
+input:hover{border-color:var(--sub)}
+
+/* フォーカス時：アクセント色の枠とリングを表示 */
+input:focus{border-color:var(--accent); box-shadow:0 0 0 4px var(--ring); background:var(--card)}
+
+/* エラー時：JSが aria-invalid="true" を付与した入力欄を赤枠にする */
+input[aria-invalid="true"]{border-color:var(--error)}
+
+/* ユーザ名欄の補足文（label_user_name_hint）※登録画面で追加 */
+.hint{margin:8px 0 0; font-size:12px; line-height:1.6; color:var(--sub)}
+
+/* --------------------------------------------------------------------------
+   エラーメッセージ（パスワード入力欄と登録ボタンの間に赤文字で表示）
+   error_register_unique / error_input_empty /
+   error_input_user_name_size / error_input_password_size
+   -------------------------------------------------------------------------- */
+.error{
+  margin:0 0 16px; padding:10px 14px; border-radius:10px; font-size:13px; line-height:1.6;
+  color:var(--error); background:var(--error-bg);
+}
+/* 通常は非表示（hidden属性で制御） */
+.error[hidden]{display:none}
+
+/* --------------------------------------------------------------------------
+   登録ボタン（btn_register）
+   -------------------------------------------------------------------------- */
+button{
+  width:100%; height:50px; border:0; border-radius:10px; cursor:pointer;
+  font:inherit; font-size:15px; font-weight:700; letter-spacing:.04em;
+  color:var(--accent-ink); background:var(--accent); transition:background .15s, transform .1s;
+}
+button:hover{background:var(--accent-hover)}
+/* 押下時に1px沈む */
+button:active{transform:translateY(1px)}
+/* キーボード操作時のフォーカス表示（ボタン・リンク共通） */
+button:focus-visible,a:focus-visible{outline:3px solid var(--ring); outline-offset:2px}
+
+/* --------------------------------------------------------------------------
+   ログイン画面へのリンク（link_login）
+   -------------------------------------------------------------------------- */
+.switch{margin:28px 0 0; text-align:center; font-size:13px; color:var(--sub)}
+.switch a{color:var(--ink); text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--line)}
+.switch a:hover{color:var(--accent); text-decoration-color:var(--accent)}
+
+/* --------------------------------------------------------------------------
+   レスポンシブ・アクセシビリティ
+   -------------------------------------------------------------------------- */
+/* スマートフォン幅：カードの余白と角丸を縮小 */
+@media (max-width:480px){.card{padding:32px 24px 28px; border-radius:16px}}
+
+/* OSの「視差効果を減らす」設定時はアニメーションを無効化 */
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

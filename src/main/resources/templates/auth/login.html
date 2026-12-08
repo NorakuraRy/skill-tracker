@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ログイン | SkillTracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card" id="screen">
+
+  <section class="view" id="view-login">
+    <!-- app_title -->
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
+      <span id="app_title">SkillTracker</span>
+    </div>
+    <!-- page_title -->
+    <h1 id="page_title">ログイン</h1>
+	<!-- page_desc -->
+    <p class="desc" id="page_desc">ユーザ名とパスワードを入力してください</p>
+
+    <!-- Spring Security の formLogin（POST /login）へ送信。th:action により CSRF トークンが自動付与される -->
+    <form id="login_form" th:action="@{/login}" method="post" aria-labelledby="page_title" novalidate>
+
+      <!-- label_user_name / form_user_name -->
+      <div class="field">
+        <label for="form_user_name" id="label_user_name">ユーザ名</label>
+        <input id="form_user_name" type="text" name="username" placeholder="ユーザ名を入力"
+               autocomplete="username" autocapitalize="off" spellcheck="false">
+      </div>
+      <!-- label_password / form_password -->
+      <div class="field">
+        <label for="form_password" id="label_password">パスワード</label>
+        <input id="form_password" type="password" name="password" placeholder="パスワードを入力"
+               autocomplete="current-password">
+      </div>
+
+      <!-- エラーメッセージ（通常非表示。同時に表示されるのは1つのみ） -->
+      <p class="error" id="error_login" role="alert" hidden>ユーザ名もしくはパスワードが間違っています。</p>
+      <p class="error" id="error_input_user_name" role="alert" hidden>ユーザ名が入力されていません。</p>
+      <p class="error" id="error_input_password" role="alert" hidden>パスワードが入力されていません。</p>
+	  
+	  <!-- サーバ側での入力チェックに弾かれた場合 -->
+	  <p class="error" th:if="${param.error}" id="error_login_server" role="alert">ユーザ名もしくはパスワードが間違っています。</p>
+
+      <!--btn_login -->
+      <button type="submit" id="btn_login">ログイン</button>
+    </form>
+
+    <!-- link_signup -->
+    <p class="signup"><a th:href="@{/register}" id="link_signup">アカウントをお持ちでない方は新規登録</a></p>
+  </section>
+
+  <!-- 遷移先のプレースホルダー（実装時は各画面へ置き換え） -->
+  <section class="view moved" id="view-list" hidden>
+    <p>SCR-101_一覧表示画面へ遷移します</p>
+    <small>この画面は遷移確認用のダミーです。</small><br><br>
+    <a href="#login" style="color:var(--accent)">ログイン画面に戻る</a>
+  </section>
+  <section class="view moved" id="view-signup" hidden>
+    <p>SCR-002_ユーザ登録画面へ遷移します</p>
+    <small>この画面は遷移確認用のダミーです。</small><br><br>
+    <a href="#login" style="color:var(--accent)">ログイン画面に戻る</a>
+  </section>
+</main>
+
+<script th:src="@{/js/script.js}" defer></script>
+</body>
+</html>
