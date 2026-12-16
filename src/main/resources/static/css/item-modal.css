@@ -1,0 +1,124 @@
+/* ==========================================================================
+   SCR-101-M01 項目詳細画面（モーダル）スタイル
+   list.css と同じデザイントークン（--card / --line / --accent など）を使用する。
+   ※ list.css の後に読み込むこと
+   ========================================================================== */
+
+/* ---------- オーバーレイ ---------- */
+.modal-backdrop{
+  position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center;
+  padding:24px; background:rgba(15,20,28,.5);
+  animation:modal-fade .15s ease-out;
+}
+.modal-backdrop[hidden]{display:none}
+
+/* ---------- ダイアログ ---------- */
+.modal{
+  width:100%; max-width:480px; max-height:100%; overflow:auto;
+  background:var(--card); color:var(--ink); border:1px solid var(--line);
+  border-radius:16px; box-shadow:var(--shadow);
+  animation:modal-pop .18s ease-out;
+}
+.modal-head{
+  display:flex; align-items:center; justify-content:space-between;
+  height:56px; padding:0 12px 0 24px; border-bottom:1px solid var(--line);
+}
+.modal-title{margin:0; font-size:16px; font-weight:700; letter-spacing:.01em}
+.modal-close{
+  display:flex; align-items:center; justify-content:center; width:36px; height:36px;
+  border:0; border-radius:8px; background:transparent; color:var(--sub); cursor:pointer;
+  transition:background .15s, color .15s;
+}
+.modal-close:hover{background:var(--field); color:var(--ink)}
+.modal-close:focus-visible{outline:3px solid var(--ring); outline-offset:2px}
+
+.modal-body{padding:24px}
+
+/* ---------- 入力欄 ---------- */
+.modal .field{margin:0 0 20px; padding:0; border:0; min-width:0}
+.modal .label{display:block; margin:0 0 8px; padding:0; font-size:13px; font-weight:500}
+
+.modal .text-input,
+.modal .select{
+  width:100%; height:48px; padding:0 16px; font:inherit; font-size:15px; color:var(--ink);
+  background:var(--field); border:1px solid var(--line); border-radius:10px; outline:none;
+  transition:border-color .15s, box-shadow .15s, background .15s;
+}
+.modal .text-input::placeholder{color:var(--sub); opacity:.75}
+.modal .text-input:hover,
+.modal .select:hover{border-color:var(--sub)}
+.modal .text-input:focus,
+.modal .select:focus{border-color:var(--accent); box-shadow:0 0 0 4px var(--ring); background:var(--card)}
+.modal .text-input[aria-invalid="true"]{border-color:var(--error)}
+
+/* セレクトボックス（標準の矢印を消して自前の矢印を重ねる） */
+.select-wrap{position:relative}
+.modal .select{appearance:none; -webkit-appearance:none; padding-right:44px; cursor:pointer}
+.select-wrap::after{
+  content:""; position:absolute; right:18px; top:50%; width:8px; height:8px;
+  border-right:2px solid var(--sub); border-bottom:2px solid var(--sub);
+  transform:translateY(-70%) rotate(45deg); pointer-events:none;
+}
+
+/* 項目種別（ラジオボタンを2択のセグメントとして表示） */
+.segment{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.segment label{position:relative; display:block; margin:0}
+.segment input{position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer}
+.segment span{
+  display:flex; align-items:center; justify-content:center; gap:8px; height:44px;
+  border:1px solid var(--line); border-radius:10px; background:var(--field);
+  font-size:14px; color:var(--sub);
+  transition:border-color .15s, background .15s, color .15s;
+}
+.segment span::before{
+  content:""; flex:none; width:14px; height:14px; border-radius:50%; border:2px solid var(--sub);
+  transition:border-color .15s, background .15s;
+}
+.segment label:hover span{border-color:var(--sub)}
+.segment input:checked + span{border-color:var(--accent); background:var(--card); color:var(--ink); font-weight:700}
+.segment input:checked + span::before{
+  border-color:var(--accent); background:radial-gradient(circle, var(--accent) 0 38%, transparent 42%);
+}
+.segment input:focus-visible + span{box-shadow:0 0 0 4px var(--ring)}
+
+/* ---------- エラー（所属する分類の選択欄と登録ボタンの間に赤文字で表示） ---------- */
+.modal .error{
+  margin:0 0 16px; padding:10px 14px; border-radius:10px; font-size:13px; line-height:1.6;
+  color:var(--error); background:var(--error-bg);
+}
+.modal .error[hidden]{display:none}
+
+/* ---------- ボタン ---------- */
+.modal-actions{display:flex; justify-content:flex-end; gap:12px; margin-top:8px}
+.modal .btn{
+  min-width:112px; height:44px; padding:0 20px; border-radius:10px; cursor:pointer;
+  font:inherit; font-size:15px; font-weight:700; letter-spacing:.04em;
+  transition:background .15s, border-color .15s, transform .1s, opacity .15s;
+}
+.modal .btn:active{transform:translateY(1px)}
+.modal .btn:focus-visible{outline:3px solid var(--ring); outline-offset:2px}
+.modal .btn[disabled]{opacity:.6; cursor:default}
+.modal .btn-primary{border:0; color:var(--accent-ink); background:var(--accent)}
+.modal .btn-primary:hover:not([disabled]){background:var(--accent-hover)}
+.modal .btn-secondary{border:1px solid var(--line); color:var(--ink); background:transparent}
+.modal .btn-secondary:hover:not([disabled]){background:var(--field); border-color:var(--sub)}
+
+/* モーダル表示中は背面をスクロールさせない */
+body.modal-open{overflow:hidden}
+
+/* トーストはモーダルより手前に表示する */
+.toast{z-index:60}
+
+@keyframes modal-fade{from{opacity:0} to{opacity:1}}
+@keyframes modal-pop{from{opacity:0; transform:translateY(8px) scale(.98)} to{opacity:1; transform:none}}
+
+@media (max-width:480px){
+  .modal-backdrop{padding:12px}
+  .modal-body{padding:20px}
+  .modal-actions{gap:8px}
+  .modal .btn{flex:1; min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .modal-backdrop,.modal{animation:none}
+  *{transition:none!important}
+}

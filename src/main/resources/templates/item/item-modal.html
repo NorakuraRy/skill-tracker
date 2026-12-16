@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  SCR-101-M01 項目詳細画面（モーダル）
+  list.html から次のように取り込む:
+    <div th:replace="~{item/item-modal :: itemModal}"></div>
+-->
+<div th:fragment="itemModal" class="modal-backdrop" id="itemModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+
+    <!-- modal_title / btn_close -->
+    <div class="modal-head">
+      <h2 class="modal-title" id="itemModalTitle">項目詳細</h2>
+      <button type="button" class="modal-close" id="itemModalClose" aria-label="閉じる">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 4l10 10M14 4L4 14"/>
+        </svg>
+      </button>
+    </div>
+
+    <form class="modal-body" id="itemForm" novalidate>
+
+      <!-- label_item_name / form_item_name -->
+      <div class="field">
+        <label class="label" for="itemName">項目名</label>
+        <input class="text-input" type="text" id="itemName" name="itemName" placeholder="項目名を入力" autocomplete="off">
+      </div>
+
+      <!-- label_item_type / radio_item_type -->
+      <fieldset class="field">
+        <legend class="label">項目種別</legend>
+        <div class="segment">
+          <label><input type="radio" name="itemType" value="2" checked><span>タスク</span></label>
+          <label><input type="radio" name="itemType" value="1"><span>分類</span></label>
+        </div>
+      </fieldset>
+
+      <!-- label_parent_category / select_parent_category -->
+      <div class="field">
+        <label class="label" for="parentItemId">所属する分類</label>
+        <div class="select-wrap">
+          <select class="select" id="parentItemId" name="parentItemId">
+            <option value="">所属する分類を選択</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- error_*（所属する分類の選択欄と登録ボタンの間。一度に表示するのは1件） -->
+      <p class="error" id="itemModalError" role="alert" hidden></p>
+
+      <!-- btn_submit / btn_cancel -->
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-primary" id="itemModalSubmit">登録</button>
+        <button type="button" class="btn btn-secondary" id="itemModalCancel">キャンセル</button>
+      </div>
+    </form>
+  </div>
+</div>
+</body>
+</html>
