@@ -28,6 +28,11 @@ public class ItemEditRepository {
         return mapper.update001(userId, itemId, itemName, itemTypeId, parentItemId, isCompleted);
     }
 
+    /** @return 更新件数（0件は対象のタスクなし） */
+    public int updateCompleted(Long userId, int itemId, boolean isCompleted) {
+        return mapper.update002(userId, itemId, isCompleted);
+    }
+
     public boolean hasChildren(Long userId, int itemId) {
         return mapper.count001(userId, itemId) > 0;
     }

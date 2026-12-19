@@ -23,6 +23,11 @@ public interface ItemEditMapper {
                   @Param("parentItemId") Integer parentItemId,
                   @Param("isCompleted") boolean isCompleted);
 
+    /** タスク項目の完了状態のみを更新する。分類・他ユーザ・存在しないIDの場合は0件。 */
+    int update002(@Param("userId") Long userId,
+                  @Param("itemId") int itemId,
+                  @Param("isCompleted") boolean isCompleted);
+
     /** 指定項目を親に持つ項目の件数。 */
     int count001(@Param("userId") Long userId, @Param("itemId") int itemId);
 
