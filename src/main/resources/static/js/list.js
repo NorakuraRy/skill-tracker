@@ -7,7 +7,7 @@
      バックエンド（GET /api/v1/items 等）実装後は false にする。
      APIのJSON項目名は仮定：itemId / itemName / itemTypeId(1:分類,2:タスク) / parentItemId / isCompleted
      ------------------------------------------------------------------ */
-  var USE_MOCK = true;
+  var USE_MOCK = false;
   var TYPE_CATEGORY = 1, TYPE_TASK = 2;
   var API = "/api/v1/items";
 
@@ -65,6 +65,42 @@
       return Promise.resolve(null);
     }
     return Promise.resolve(items.length ? items : MOCK.map(function(i){ return Object.assign({}, i); }));
+  }
+
+  // モック：項目詳細モーダル用（GET/POST/PUT /items）。本物のAPIと同じ形式のエラーを返す
+  function mockModalApi(method, path, body){
+    var m = path.match(/\/items\/(\d+)$/), id = m ? +m[1] : null;
+    function fail(status, code, message){ return Promise.reject({status:status, code:code, message:message}); }
+    function find(x){ return items.filter(function(i){ return i.itemId === x; })[0]; }
+    function dupCategory(name, selfId){
+      return items.some(function(i){ return i.itemTypeId === TYPE_CATEGORY && i.itemName === name && i.itemId !== selfId; });
+    }
+    var DUP = "分類項目の場合、項目名は重複しないものを設定してください。";
+
+    if(method === "GET"){
+      var it = find(id);
+      return it ? Promise.resolve(Object.assign({}, it)) : fail(404, "ERR_ITEM_004", "対象の項目が存在しません。");
+    }
+    if(method === "POST"){
+      if(body.itemTypeId === TYPE_CATEGORY && dupCategory(body.itemName, null)){ return fail(400, "ERR_ITEM_003", DUP); }
+      var maxId = items.reduce(function(a, i){ return Math.max(a, i.itemId); }, 0);
+      items.push({itemId:maxId + 1, itemName:body.itemName, itemTypeId:body.itemTypeId,
+                  parentItemId:body.parentItemId, isCompleted:false});
+      return Promise.resolve(null);
+    }
+    if(method === "PUT"){
+      var cur = find(id);
+      if(!cur){ return fail(404, "ERR_ITEM_004", "対象の項目が存在しません。"); }
+      var hasChild = items.some(function(i){ return i.parentItemId === id; });
+      if(cur.itemTypeId === TYPE_CATEGORY && body.itemTypeId === TYPE_TASK && hasChild){
+        return fail(400, "ERR_ITEM_001", "該当する分類を親に持つ項目が存在します。");
+      }
+      if(body.itemTypeId === TYPE_CATEGORY && dupCategory(body.itemName, id)){ return fail(400, "ERR_ITEM_003", DUP); }
+      cur.itemName = body.itemName; cur.itemTypeId = body.itemTypeId;
+      cur.parentItemId = body.parentItemId; cur.isCompleted = body.isCompleted;
+      return Promise.resolve(null);
+    }
+    return Promise.resolve(null);
   }
 
   /* ------------------------------------------------------------------
@@ -214,7 +250,7 @@
     menu.textContent = "";
     defs.forEach(function(d){
       var b = el("button", "menu-item" + (d[0] === "delete" ? " danger" : ""), d[1]); b.type = "button";
-      b.addEventListener("click", function(){ closeMenus(); onMenu(d[0], item); });
+      b.addEventListener("click", function(){ closeMenus(); onMenu(d[0], item, anchor); });
       menu.appendChild(b);
     });
     var r = anchor.getBoundingClientRect();
@@ -223,9 +259,20 @@
     menu.style.left = (window.scrollX + r.right - menu.offsetWidth) + "px";
   }
 
-  // TODO: SCR-101-M01（項目詳細）/ M02（削除確認）モーダルをここに接続する
-  function onMenu(action, item){ console.log("TODO modal:", action, item); }
-  $("btn_add").addEventListener("click", function(){ console.log("TODO modal: add (root)"); });
+  // SCR-101-M01（項目詳細）モーダルの初期化。M02（削除確認）は未実装
+  ItemModal.init({
+    getItems: function(){ return items; },   // 「所属する分類」の選択肢に使用
+    onSaved: load,                           // 登録・更新成功時／404時に一覧を再取得
+    showToast: toast,
+    request: USE_MOCK ? mockModalApi : null  // モック中はメモリ上のデータを操作
+  });
+
+  function onMenu(action, item, anchor){
+    if(action === "add"){ ItemModal.openCreate(item.itemId, anchor); }       // 分類を親にして新規作成
+    else if(action === "edit"){ ItemModal.openEdit(item.itemId, anchor); }
+    else if(action === "delete"){ console.log("TODO modal: delete", item); } // SCR-101-M02 を接続する
+  }
+  $("btn_add").addEventListener("click", function(){ ItemModal.openCreate(null, this); });
 
   $("label_user_name").addEventListener("click", function(e){
     e.stopPropagation();
