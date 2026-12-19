@@ -39,6 +39,16 @@
        AND user_id = #{userId}
   </update>
 
+  <!-- タスク完了状態更新（タスク項目：item_type_id = 2 のみ対象。分類・他ユーザ・存在しないIDは0件） -->
+  <update id="update002">
+    UPDATE items
+       SET is_completed = #{isCompleted},
+           updated_at   = CURRENT_TIMESTAMP
+     WHERE item_id = #{itemId}
+       AND user_id = #{userId}
+       AND item_type_id = 2
+  </update>
+
   <!-- 指定項目を親に持つ項目の件数 -->
   <select id="count001" resultType="int">
     SELECT COUNT(*)

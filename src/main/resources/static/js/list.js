@@ -218,12 +218,18 @@
 
   // EVT_SCR-101_chk_task_complete_01/02
   function toggleComplete(item, checkbox){
-    api("PATCH", API + "/" + item.itemId + "/complete").then(function(){
-      item.isCompleted = USE_MOCK ? item.isCompleted : !item.isCompleted;
+    // 切替後の状態（＝チェックボックスの現在値）を送り、サーバが返した値で画面を更新する
+    api("PATCH", API + "/" + item.itemId + "/complete", {isCompleted: checkbox.checked}).then(function(res){
+      if(!USE_MOCK){ item.isCompleted = res.isCompleted; }
       render();
-    }).catch(function(){
+    }).catch(function(res){
       checkbox.checked = !!item.isCompleted;
-      toast("システムエラーが発生しました。時間をおいて再度お試しください。");
+      if(res && res.status === 404){
+        toast("対象の項目が存在しません。"); // ERR_ITEM_004：他画面で削除済み等のため一覧を再取得
+        load();
+        return;
+      }
+      toast("システムエラーが発生しました。時間をおいて再度お試しください。"); // ERR_COM_004
     });
   }
 
