@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.skilltracker.mapper.ItemEditMapper">
+
+  <resultMap id="itemDetailMap" type="com.example.skilltracker.dto.ItemDetailOutDto">
+    <constructor>
+      <idArg column="item_id" javaType="java.lang.Integer"/>
+      <arg column="item_name" javaType="java.lang.String"/>
+      <arg column="item_type_id" javaType="java.lang.Integer"/>
+      <arg column="parent_item_id" javaType="java.lang.Integer"/>
+      <arg column="is_completed" javaType="java.lang.Boolean"/>
+    </constructor>
+  </resultMap>
+
+  <!-- 項目情報取得（指定ID・ログインユーザ） -->
+  <select id="select001" resultMap="itemDetailMap">
+    SELECT item_id, item_name, item_type_id, parent_item_id, is_completed
+      FROM items
+     WHERE item_id = #{itemId}
+       AND user_id = #{userId}
+  </select>
+
+  <!-- 項目新規登録（完了フラグは未完了で登録） -->
+  <insert id="insert001">
+    INSERT INTO items (item_name, item_type_id, parent_item_id, is_completed, user_id, created_at, updated_at)
+    VALUES (#{itemName}, #{itemTypeId}, #{parentItemId,jdbcType=INTEGER}, FALSE, #{userId},
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+  </insert>
+
+  <!-- 項目更新（user_id を条件に含めて所有者チェックを兼ねる） -->
+  <update id="update001">
+    UPDATE items
+       SET item_name      = #{itemName},
+           item_type_id   = #{itemTypeId},
+           parent_item_id = #{parentItemId,jdbcType=INTEGER},
+           is_completed   = #{isCompleted},
+           updated_at     = CURRENT_TIMESTAMP
+     WHERE item_id = #{itemId}
+       AND user_id = #{userId}
+  </update>
+
+  <!-- 指定項目を親に持つ項目の件数 -->
+  <select id="count001" resultType="int">
+    SELECT COUNT(*)
+      FROM items
+     WHERE parent_item_id = #{itemId}
+       AND user_id = #{userId}
+  </select>
+
+  <!-- 親として有効か（ログインユーザの分類項目：item_type_id = 1） -->
+  <select id="count002" resultType="int">
+    SELECT COUNT(*)
+      FROM items
+     WHERE item_id = #{parentItemId}
+       AND user_id = #{userId}
+       AND item_type_id = 1
+  </select>
+
+  <!-- 親候補が更新対象自身または配下に含まれるか（循環参照チェック） -->
+  <select id="count003" resultType="int">
+    WITH RECURSIVE subtree AS (
+      SELECT item_id
+        FROM items
+       WHERE item_id = #{itemId}
+         AND user_id = #{userId}
+      UNION ALL
+      SELECT i.item_id
+        FROM items i
+        JOIN subtree s ON i.parent_item_id = s.item_id
+       WHERE i.user_id = #{userId}
+    )
+    SELECT COUNT(*) FROM subtree WHERE item_id = #{parentItemId}
+  </select>
+
+</mapper>

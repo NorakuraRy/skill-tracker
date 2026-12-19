@@ -8,6 +8,8 @@
   <meta name="_csrf_header" th:content="${_csrf.headerName}" content="X-CSRF-TOKEN">
   <title>一覧 | SkillTracker</title>
   <link rel="stylesheet" th:href="@{/css/list.css}" href="../../static/css/list.css">
+  <!-- 項目詳細モーダル（list.css のトークンを使うため、list.css の後に読み込む） -->
+  <link rel="stylesheet" th:href="@{/css/item-modal.css}" href="../../static/css/item-modal.css">
 </head>
 <body>
   <!-- ヘッダ -->
@@ -55,6 +57,11 @@
   <!-- トースト（ERR_COM_004 / ERR_AUTH_002 等） -->
   <div class="toast" id="toast" role="alert" hidden></div>
 
+  <!-- SCR-101-M01 項目詳細モーダル -->
+  <div th:replace="~{item/item-modal :: itemModal}"></div>
+
+  <!-- item-modal.js は list.js より先に読み込む（list.js 内で ItemModal.init を呼ぶため） -->
+  <script th:src="@{/js/item-modal.js}" src="../../static/js/item-modal.js"></script>
   <script th:src="@{/js/list.js}" src="../../static/js/list.js"></script>
 </body>
 </html>
